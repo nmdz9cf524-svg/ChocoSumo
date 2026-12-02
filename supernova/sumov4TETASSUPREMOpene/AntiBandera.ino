@@ -83,7 +83,8 @@ unsigned long abTSolido = 0;      // ultima vez que el centro fue solido
 bool abCargando = false;          // el ciclo anterior veia centro
 unsigned long abTUltCentro = 0;   // ultima vez que se vio centro
 unsigned long abTCentroPerdido = 0;
-bool abPerdidoSolido = false;     // al perder el centro, era solido?
+bool abPerdidoSolido = false;     // al perder el centro, era solido (o ancho)?
+bool abCentroAncho = false;       // en esta vista, C estable se vio junto a una diagonal
 bool abFlancoMarcado = false;
 
 //---------------------- AUXILIARES -------------------
@@ -188,8 +189,13 @@ void filtrarBanderas()
   else if (abSolido && ahora - abTSolido > AB_T_BLOQUEO)   abSolido = false;
 
   // 2c. Paso de largo: perdimos un centro NO solido -> alerta de flanco
+  //     Un centro visto junto a una diagonal (ancho) cuenta como cuerpo para
+  //     esto aunque todavia no haya bloqueo: un robot sin banderas tocado en
+  //     angulo no debe tomarse como bandera.
   if (crudo[AB_C])
   {
+    if (!abCargando) abCentroAncho = false;          // nueva vista del centro
+    if (cEstable && (crudo[AB_DI] || crudo[AB_DD])) abCentroAncho = true;
     abTUltCentro = ahora;
     abCargando = true;
   }
@@ -197,7 +203,7 @@ void filtrarBanderas()
   {
     abCargando = false;
     abTCentroPerdido = ahora;
-    abPerdidoSolido = abSolido;
+    abPerdidoSolido = abSolido || abCentroAncho;
     abFlancoMarcado = false;
   }
 

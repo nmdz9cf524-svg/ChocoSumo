@@ -8,6 +8,7 @@ unsigned int OCR1A, OCR1B, ICR1 = 799, TCCR1A, TCCR1B; SerialS Serial;
 void loop();
 extern int pwmIzqAct, pwmDerAct, dirIzqActual, dirDerActual;
 extern bool abSolido;
+extern byte abSosp[3];
 
 static int fallos = 0; static const char* actual = "";
 #define CHECK(c) do { if (!(c)) { fallos++; printf("  FALLA %s:%d [%s] %s\n", __FILE__, __LINE__, actual, #c); return; } } while (0)
@@ -39,6 +40,24 @@ TEST(frente_lleno_bloquea_al_instante) {
 TEST(c_mas_diagonal_no_bloquea_al_instante) {
   set(0,1,1,0,0); for (int i = 0; i < 20; i++) paso();
   CHECK(!abSolido);
+}
+TEST(contacto_en_angulo_sin_banderas_no_sube_sospecha) {
+  // Robot sin banderas tocado en angulo: C + DI juntos (objeto ancho), C se
+  // corta antes de 60 ms y DI sigue. No es una bandera: no sube la sospecha.
+  set(0,1,1,0,0); for (int i = 0; i < 30; i++) paso();
+  set(0,1,0,0,0); for (int i = 0; i < 20; i++) paso();
+  CHECK(abSosp[1] == 0);
+}
+TEST(empuje_en_angulo_con_corte_de_c_sigue_recto) {
+  // Primer contacto en angulo con corte rapido de C (lo que antes subia la
+  // sospecha), luego empujando en angulo (C + DI) C se corta 3 ms una vez:
+  // al volver C debe seguir empujando recto, no girar alejandose del rival.
+  set(0,1,1,0,0); for (int i = 0; i < 30; i++) paso();
+  set(0,1,0,0,0); for (int i = 0; i < 20; i++) paso();
+  for (int t = 0; t < 300; t++) {
+    set(0,1,(t >= 100 && t < 103) ? 0 : 1,0,0); paso();
+    if (t >= 104) CHECK(strcmp(mov(), "ADELANTE") == 0);
+  }
 }
 TEST(c_estable_60ms_bloquea) {
   set(0,0,1,0,0); for (int i = 0; i < 59; i++) paso();

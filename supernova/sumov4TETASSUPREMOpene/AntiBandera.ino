@@ -20,6 +20,8 @@
 //  6. BLOQUEO: si ya empujamos algo solido con el centro y el centro se
 //     corta un instante, seguimos recto. Asi las banderas del rival que nos
 //     rozan los costados no nos hacen girar y regalarle el flanco.
+//     Es solido al instante solo con FRENTE LLENO (DI + C + DD encendidos);
+//     si no, cuando C lleva AB_T_SOLIDO ms estable.
 //
 // Para desactivar todo y volver al comportamiento original:
 //   ANTI_BANDERA = false
@@ -76,6 +78,7 @@ unsigned long abTInicio = 0;
 unsigned long abTFinEscapeAnt = 0;
 
 bool abSolido = false;            // hay objetivo solido al frente (bloqueo)
+bool abFrenteLleno = false;       // DI + C + DD encendidos y C sin parpadeo
 unsigned long abTSolido = 0;      // ultima vez que el centro fue solido
 bool abCargando = false;          // el ciclo anterior veia centro
 unsigned long abTUltCentro = 0;   // ultima vez que se vio centro
@@ -172,9 +175,14 @@ void filtrarBanderas()
   }
 
   // ---- 3. OBJETIVO SOLIDO (BLOQUEO) ----
+  // Bloqueo inmediato solo con FRENTE LLENO (DI + C + DD): con las diagonales
+  // a 45° hacia afuera eso pasa casi en contacto y con algo ancho = cuerpo.
+  // C + una sola diagonal NO basta (bandera quieta en C, cuerpo en diagonal).
+  // Si no, C estable AB_T_SOLIDO ms.
   bool cEstable = crudo[AB_C] && !abParpadea(AB_C, umbralC);
-  bool solidoAhora = cEstable &&
-                     (abActivo(AB_C, ahora) >= AB_T_SOLIDO || crudo[AB_DI] || crudo[AB_DD]);
+  abFrenteLleno = cEstable && crudo[AB_DI] && crudo[AB_DD];
+  bool solidoAhora = abFrenteLleno ||
+                     (cEstable && abActivo(AB_C, ahora) >= AB_T_SOLIDO);
 
   if (solidoAhora)                                         { abSolido = true; abTSolido = ahora; }
   else if (abSolido && ahora - abTSolido > AB_T_BLOQUEO)   abSolido = false;
@@ -276,5 +284,6 @@ void imprimirAntiBandera()
   Serial.print(abSosp[0]); Serial.print('/');
   Serial.print(abSosp[1]); Serial.print('/');
   Serial.print(abSosp[2]);
+  Serial.print("  lleno: ");   Serial.print(abFrenteLleno ? 1 : 0);
   Serial.print("  bloqueo: "); Serial.println(abSolido ? 1 : 0);
 }

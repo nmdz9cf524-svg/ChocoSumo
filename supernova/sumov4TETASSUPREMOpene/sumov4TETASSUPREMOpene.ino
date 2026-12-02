@@ -117,6 +117,7 @@ void loop()
 
   // 2. LECTURA DE RIVAL
   leerSensores();
+  filtrarBanderas();        // AntiBandera.ino: descarta lecturas de banderas
 
   // 3. ATAQUE
   if (atacar()) return;

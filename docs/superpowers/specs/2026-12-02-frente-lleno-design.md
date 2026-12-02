@@ -35,11 +35,15 @@ centrado y no es una bandera suelta.
 1. **Detección** (en `filtrarBanderas()`): frente lleno = DI, C y DD crudos
    encendidos a la vez y C sin parpadeo (una cortina de bandera ondea).
    No pide tiempo mínimo: la geometría ya exige que esté cerca y sea ancho.
-2. **Bloqueo inmediato:** el frente lleno activa el bloqueo existente
-   (`abSolido`) al instante, sin los 60 ms de `AB_T_SOLIDO`. El bloqueo ya
-   mantiene el empuje recto hasta 160 ms si C se corta e ignora laterales.
-3. Solo se modifica `AntiBandera.ino`. Con `ANTI_BANDERA = false` el
-   comportamiento es el original.
+2. **Bloqueo más exigente:** el bloqueo existente (`abSolido`) se activa:
+   - al instante con **frente lleno**, o
+   - con **C estable durante `AB_T_SOLIDO` (60 ms)**, como hoy.
+   **C + una sola diagonal ya NO bloquea al instante** (hoy sí). Así una
+   bandera quieta frente a C con el cuerpo en una diagonal no provoca bloqueo.
+   El bloqueo sigue igual: mantiene el empuje recto hasta 160 ms si C se corta
+   e ignora laterales; una diagonal firme sola lo rompe.
+3. Solo se modifica `AntiBandera.ino`. La rampa y el resto del código no se
+   tocan. Con `ANTI_BANDERA = false` el comportamiento es el original.
 4. `imprimirAntiBandera()` muestra también si hay frente lleno.
 
 ## Decisiones mías (revisables)
@@ -49,6 +53,6 @@ centrado y no es una bandera suelta.
 ## Para el constructor
 - Valores finos (umbral de parpadeo, 160 ms) se calibran en pista con
   `imprimirAntiBandera()`.
-- Validar en simulación: C solo = igual que antes; frente lleno = bloqueo
-  inmediato (sin esperar 60 ms) y rampa idéntica a la original; cortina
-  ondeando en los 3 = sin bloqueo.
+- Validar en simulación: frente lleno = bloqueo inmediato; C + una diagonal
+  = sin bloqueo inmediato; C solo estable 60 ms = bloqueo; cortina ondeando
+  en los 3 = sin bloqueo; rampa idéntica a la original.

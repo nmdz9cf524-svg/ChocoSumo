@@ -70,10 +70,16 @@ TEST(cortina_ondeando_suelta_el_bloqueo) {
   // el bloqueo no se renueva y cae antes de AB_T_BLOQUEO.
   for (int t = 0; t < 400; t++) { set(0,1,(t/10)%2,1,0); paso(); if (t >= 200) CHECK(!abSolido); }
 }
-TEST(rampa_intacta) {                     // desde reposo, C fijo
+TEST(rampa_escalera_hasta_250) {          // desde reposo, C fijo
+  // 80 -> 200 en pasos de 20 cada 80 ms (igual que antes); luego un ultimo
+  // escalon mas lento: 120 ms despues de llegar a 200 sube a 250 y se queda.
   set(0,0,1,0,0);
   int esperado[] = {80,100,120,140,160,180,200};
   for (int k = 0; k < 7; k++) { paso(); CHECK(pwmIzqAct == esperado[k]); for (int i = 0; i < 79; i++) paso(); }
+  // t = 560 desde el 200 (que llego en t = 480): faltan 40 ms para 120 ms
+  for (int i = 0; i < 40; i++) { paso(); CHECK(pwmIzqAct == 200); }
+  paso(); CHECK(pwmIzqAct == 250 && pwmDerAct == 250);
+  for (int i = 0; i < 200; i++) { paso(); CHECK(pwmIzqAct == 250); }
 }
 TEST(reg_lateral_ondeando_no_gira) {
   for (int t = 0; t < 300; t++) { set(0,0,0,0,(t/10)%2); paso(); CHECK(strcmp(mov(), "GIRA_DER") != 0); }

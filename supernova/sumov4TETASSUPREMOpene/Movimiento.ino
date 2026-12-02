@@ -44,6 +44,10 @@ void adelante(int v)
 const int V_RAMPA_INI  = 80;  // PWM inicial (minimo del IFX)
 const int PASO_RAMPA   = 20;   // cuanto sube en cada paso
 const int T_PASO_RAMPA = 80;   // ms entre pasos  (120->180 = 40 ms)
+// Ultimo escalon: al llegar a vObj (vAtaque = 200) espera un poco mas y
+// sube a V_RAMPA_FINAL. 80->200 en 480 ms, 250 a los 600 ms.
+const int V_RAMPA_FINAL = 250; // PWM tope del ultimo escalon
+const int T_PASO_FINAL  = 120; // ms que espera en vObj antes del ultimo escalon
 
 void adelanteRampa(int vObj)
 {
@@ -60,6 +64,12 @@ void adelanteRampa(int vObj)
   else if (vAct < vObj && millis() - tRampa >= T_PASO_RAMPA)
   {
     v = vAct + PASO_RAMPA;         // siguiente escalon
+    if (v > vObj) v = vObj;
+    tRampa = millis();
+  }
+  else if (vAct >= vObj && vAct < V_RAMPA_FINAL && millis() - tRampa >= T_PASO_FINAL)
+  {
+    v = V_RAMPA_FINAL;             // ultimo escalon, mas lento
     tRampa = millis();
   }
   else
@@ -67,7 +77,7 @@ void adelanteRampa(int vObj)
     v = vAct;                      // esperando el siguiente paso
   }
 
-  if (v > vObj) v = vObj;
+  if (v > V_RAMPA_FINAL) v = V_RAMPA_FINAL;
   setPWM(v, v);
   enMovimiento = true;
 }

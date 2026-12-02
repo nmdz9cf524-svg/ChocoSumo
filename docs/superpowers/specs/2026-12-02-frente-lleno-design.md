@@ -1,4 +1,4 @@
-# Frente lleno: bloqueo y acelerón al confirmar contacto
+# Frente lleno: bloqueo inmediato al confirmar contacto
 
 ## Intención
 Un solo código que pelee bien contra robots con y sin banderas, sin cambiar
@@ -8,14 +8,15 @@ centrado y no es una bandera suelta.
 
 ## Metas
 - Contra robots sin banderas: igual que hoy (C → recto con rampa 80→200),
-  y más fuerza en el choque.
-- Contra robots con banderas: el anzuelo nunca recibe el bloqueo ni el acelerón.
+  y sin soltar el empuje en el choque.
+- Contra robots con banderas: el anzuelo nunca recibe el bloqueo inmediato.
 - Confirmar no debe frenar: la velocidad y el impulso son la fuerza del robot.
 
 ## No metas / anti-metas
 - No acercarse lento para confirmar (el rival decidiría el choque).
 - No limitar la velocidad máxima si el frente no está lleno.
 - No reescribir `atacar()`, `buscar*()` ni `evitarLinea()`.
+- **No tocar la rampa** (`adelanteRampa()` y sus constantes quedan igual). Decisión del dueño.
 
 ## Restricciones
 - Diagonales a 45° hacia afuera: los 3 LEDs se prenden con un robot de 10 cm
@@ -23,8 +24,9 @@ centrado y no es una bandera suelta.
 - Sensores digitales, sin medir distancia. Rampa existente para no levantar la nariz.
 
 ## Enfoques
-- **A (elegido):** frente lleno = bloqueo inmediato y rampa más rápida, montado
-  sobre `AntiBandera.ino`. Cambia poco código y conserva la lógica probada.
+- **A (elegido):** frente lleno = bloqueo inmediato, montado sobre
+  `AntiBandera.ino`. Cambia poco código y conserva la lógica probada.
+  (Se propuso además acelerar la rampa; el dueño lo rechazó: la rampa no se toca.)
 - B: solo 200 con frente lleno; si no, máximo 150. Descartado: llega débil
   contra robots rápidos sin banderas.
 - C: máquina de estados nueva. Descartado: reemplaza la lógica probada; mucho riesgo.
@@ -36,20 +38,17 @@ centrado y no es una bandera suelta.
 2. **Bloqueo inmediato:** el frente lleno activa el bloqueo existente
    (`abSolido`) al instante, sin los 60 ms de `AB_T_SOLIDO`. El bloqueo ya
    mantiene el empuje recto hasta 160 ms si C se corta e ignora laterales.
-3. **Acelerón:** variable global `rampaRapida`. `adelanteRampa()` usa
-   `T_PASO_RAMPA_RAPIDA = 40` ms en vez de 80 mientras esté activa:
-   80→200 en ~240 ms en lugar de ~480 ms. Se activa con frente lleno y se
-   apaga cuando termina ese bloqueo.
-4. Con `ANTI_BANDERA = false`, `rampaRapida` queda en false: comportamiento original.
-5. `imprimirAntiBandera()` muestra también si hay frente lleno y rampa rápida.
+3. Solo se modifica `AntiBandera.ino`. Con `ANTI_BANDERA = false` el
+   comportamiento es el original.
+4. `imprimirAntiBandera()` muestra también si hay frente lleno.
 
 ## Decisiones mías (revisables)
-- Paso rápido de 40 ms (punto medio entre no levantar la nariz y empujar fuerte).
 - Exigir C sin parpadeo para el frente lleno.
 - Mantener el bloqueo en 160 ms.
 
 ## Para el constructor
-- Valores finos (40 ms, umbral de parpadeo) se calibran en pista con
+- Valores finos (umbral de parpadeo, 160 ms) se calibran en pista con
   `imprimirAntiBandera()`.
 - Validar en simulación: C solo = igual que antes; frente lleno = bloqueo
-  inmediato y llegada a 200 en ~240 ms; cortina ondeando en los 3 = sin bloqueo.
+  inmediato (sin esperar 60 ms) y rampa idéntica a la original; cortina
+  ondeando en los 3 = sin bloqueo.

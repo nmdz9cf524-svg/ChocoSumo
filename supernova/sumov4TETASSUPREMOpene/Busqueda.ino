@@ -7,8 +7,8 @@ void buscar()
   // Giro rapido inicial (rival a un lado)
   if (primerGiro)
   {
-    if (ultimoLado > 0) der(120);
-    else                izq(120);
+    if (ultimoLado > 0) der(140);
+    else                izq(140);
     return;
   }
 

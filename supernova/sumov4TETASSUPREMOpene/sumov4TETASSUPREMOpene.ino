@@ -23,8 +23,8 @@ const uint8_t pwmder = 10;   // OC1B
 #define lb 1          // LM393 da 1 en negro (dohyo)
 
 //---------------------- VELOCIDADES -----------------
-const int g180    = 120;
-const int g90     = 120;
+const int g180    = 140;
+const int g90     = 140;
 const int vAtaque = 200; // compe 200
 const int vBusca  = 120;
 

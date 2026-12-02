@@ -1,5 +1,5 @@
 //====================== ATAQUE ======================
-const int V_GIRO_ATAQUE = 120;
+const int V_GIRO_ATAQUE = 140;
 const unsigned long T_GIRO_DIAGONAL = 75;   // ms, ~45° (ajustar)
 const unsigned long T_GIRO_LATERAL  = 100;  // ms, ~90° (ajustar)
 
